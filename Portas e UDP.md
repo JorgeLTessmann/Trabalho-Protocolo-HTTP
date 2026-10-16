@@ -6,12 +6,12 @@
 
 # Perguntas
 
-### Qual é a porta de destino que se repete em todas as linhas? Que protocolo de aplicação usa essa porta?
+### 1.1. Qual é a porta de destino que se repete em todas as linhas? Que protocolo de aplicação usa essa porta?
 443, o protocolo sendo HTTPS
 
 ---
 
-### Copie três portas locais (do seu computador). Em qual faixa de portas elas caem? Quem escolheu esses números: você, o navegador ou o sistema operacional?
+### 1.2. Copie três portas locais (do seu computador). Em qual faixa de portas elas caem? Quem escolheu esses números: você, o navegador ou o sistema operacional?
 ```
   TCP    10.10.11.20:62637      172.217.162.162:443    ESTABLISHED
   TCP    10.10.11.20:62640      18.67.130.113:443      ESTABLISHED
@@ -21,13 +21,13 @@
 
 ---
 
-### Todas as linhas têm a mesma porta de destino, 443. Quando um segmento chega da Internet para o seu computador, como o sistema operacional sabe para qual socket entregá-lo? Responda usando os quatro valores que identificam uma conexão TCP. Se você encontrou duas linhas com o mesmo endereço externo, use-as como exemplo; se não encontrou, use duas linhas quaisquer.
+### 1.3. Todas as linhas têm a mesma porta de destino, 443. Quando um segmento chega da Internet para o seu computador, como o sistema operacional sabe para qual socket entregá-lo? Responda usando os quatro valores que identificam uma conexão TCP. Se você encontrou duas linhas com o mesmo endereço externo, use-as como exemplo; se não encontrou, use duas linhas quaisquer.
 
 #### O sistema operacional sabe para qual socket entregar o segmento utilizando a 4-tupla que identifica de forma única uma conexão TCP, identificando IP de origem, Porta de origem, IP de destino, Porta de destino.
 
 ---
 
-### Anote duas linhas: o endereço local e a porta de cada uma. (Podem aparecer também linhas com o endereço IP da sua própria máquina, como 192.168.0.10; nesta pergunta, foque em 0.0.0.0 e 127.0.0.1.) Alguma escuta em 0.0.0.0? Alguma escuta em 127.0.0.1? Se não houver nenhuma em 127.0.0.1, registre isso.
+### 2.1. Anote duas linhas: o endereço local e a porta de cada uma. (Podem aparecer também linhas com o endereço IP da sua própria máquina, como 192.168.0.10; nesta pergunta, foque em 0.0.0.0 e 127.0.0.1.) Alguma escuta em 0.0.0.0? Alguma escuta em 127.0.0.1? Se não houver nenhuma em 127.0.0.1, registre isso.
 
 #### Linha 1: Endereço local 0.0.0.0:135 (escutando em todas as interfaces).
 
@@ -37,13 +37,41 @@
 
 ---
 
-### Qual é a diferença entre um serviço que escuta em 127.0.0.1 e um que escuta em 0.0.0.0? Qual deles pode ser alcançado por outras máquinas da rede?
+### 2.2. Qual é a diferença entre um serviço que escuta em 127.0.0.1 e um que escuta em 0.0.0.0? Qual deles pode ser alcançado por outras máquinas da rede?
 
 #### A diferença é que o endereço 127.0.0.1 (loopback) restringe o acesso ao serviço estritamente para a própria máquina (localhost), impedindo que qualquer outro dispositivo acesse. Já o 0.0.0.0 indica que o serviço está escutando em todas as interfaces de rede do computador.
 #### O serviço que escuta em 0.0.0.0 pode ser alcançado por outras máquinas da rede (dependendo do firewall), enquanto o de 127.0.0.1 fica totalmente isolado internamente.
 
 ---
 
+### 3.1. pedido chegou a alguma máquina? Por que ele foi recusado?
+
+#### Sim, o pacote chegou até a própria máquina local. O pacote chegou à camada de transporte, mas o sistema operacional verificou que nenhum processo (socket) estava escutando na porta 5555. Ai, como não há um serviço aguardando conexões ali, o sistema rejeita a tentativa enviando uma resposta de erro
+
+---
+
+### 3.2. Qual é a diferença entre esse erro e um erro de tempo esgotado (timeout) ao conectar?
+
+#### A conexão recusada ocorre quando a máquina de destino foi alcançada, mas o serviço/porta específico não está ativo, gerando uma resposta imediata de recusa. Já o timeout ocorre quando a máquina de destino sequer responde, fazendo o cliente ficar esperando até esgotar o tempo limite sem obter nenhum sinal de volta.
+---
+
+### 4.1 Nas linhas UDP aparece ESTABLISHED ou LISTENING? Segundo o material, o UDP estabelece conexão antes de enviar dados? Ele guarda alguma informação de estado por cliente?
+
+#### Nas linhas UDP não aparece ESTABLISHED nem LISTENING, pois o UDP é um protocolo sem conexão. Não, O UDP não estabelece nenhuma conexão prévia antes de enviar os dados. Não guarda estado, Ele não mantém nenhuma informação de estado sobre os clientes ou conexões.
+
+---
+
+### 4.2 O DNS usa UDP. Por que o DNS prefere UDP a TCP?
+
+#### O DNS prefere o UDP porque as consultas e respostas costumam ser pacotes muito pequenos que cabem em um único datagrama. Com o UDP, evita-se a sobrecarga de abrir e fechar uma conexão , tornando as consultas muito mais rápidas e leves.
+
+---
+
+### 4.3 Segundo a tabela "Quem usa o quê", a Web pode rodar sobre UDP com o HTTP/3. Se o UDP não garante entrega, como o HTTP/3 consegue ser confiável?
+
+#### Embora o protocolo de transporte base (UDP) não garanta a entrega, o HTTP/3 implementa sua própria camada de controle de confiabilidade e ordenação de pacotes diretamente na aplicação (utilizando o protocolo QUIC), garantindo assim a entrega correta dos dados.
+
+---
 # Comandos Usados
 
 ### Codigo Usado:
@@ -474,9 +502,54 @@ netstat -an | findstr LISTENING
 
 ### Codigo Usado:
 ```
+http://127.0.0.1:5555/
+```
+### Resultado:
 
+<div align="center">
+  <img src="Captura de tela 2026-10-16 092401.png" alt="Tela do 127.0.0.1:5555">
+</div>
+
+### Codigo Usado:
 ```
-### Resultado
+netstat -an | findstr UDP
 ```
 
+### Resultado:
 ```
+  UDP    0.0.0.0:123            *:*
+  UDP    0.0.0.0:5050           *:*
+  UDP    0.0.0.0:5353           *:*
+  UDP    0.0.0.0:5353           *:*
+  UDP    0.0.0.0:5353           *:*
+  UDP    0.0.0.0:5353           *:*
+  UDP    0.0.0.0:5353           *:*
+  UDP    0.0.0.0:5353           *:*
+  UDP    0.0.0.0:5353           *:*
+  UDP    0.0.0.0:5355           *:*
+  UDP    0.0.0.0:27036          *:*
+  UDP    0.0.0.0:54143          *:*
+  UDP    0.0.0.0:62630          *:*
+  UDP    10.10.11.20:137        *:*
+  UDP    10.10.11.20:138        *:*
+  UDP    10.10.11.20:1900       *:*
+  UDP    10.10.11.20:27036      *:*
+  UDP    10.10.11.20:56610      *:*
+  UDP    127.0.0.1:1900         *:*
+  UDP    127.0.0.1:49664        127.0.0.1:49664
+  UDP    127.0.0.1:56611        *:*
+  UDP    [::]:123               *:*
+  UDP    [::]:5353              *:*
+  UDP    [::]:5353              *:*
+  UDP    [::]:5353              *:*
+  UDP    [::]:5353              *:*
+  UDP    [::]:5355              *:*
+  UDP    [::]:27036             *:*
+  UDP    [::]:54143             *:*
+  UDP    [::]:62630             *:*
+  UDP    [::1]:1900             *:*
+  UDP    [::1]:56609            *:*
+  UDP    [fe80::9eab:3841:7073:16c3%7]:1900  *:*
+  UDP    [fe80::9eab:3841:7073:16c3%7]:56608  *:*
+```
+
